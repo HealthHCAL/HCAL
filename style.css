@@ -961,6 +961,30 @@ body {
   outline-offset: 3px;
 }
 
+/* People 졸업생(Alumni): 한 줄에 '이름 | 소속, 연도', 넓은 화면은 2단(왼쪽 단부터 채움) */
+.alumni-list {
+  columns: 2;
+  column-gap: 40px;
+}
+
+.alumni-item {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 4px 20px;
+  padding-bottom: 14px;
+  break-inside: avoid;
+  font-size: 1.1rem;
+  color: var(--text-dark);
+}
+
+@media (max-width: 900px) {
+  .alumni-list { columns: 1; }
+}
+
+@media (max-width: 480px) {
+  .alumni-item { grid-template-columns: 130px minmax(0, 1fr); gap: 4px 12px; font-size: 1rem; }
+}
+
 /* 넓은 화면에서만 적용되는 줄바꿈 (People 교수 소개)
    좁은 화면에서는 앞부분이 한 줄에 다 들어가지 않아 단어 몇 개만 따로 남으므로 숨김
    기준 폭: 교수 소개 첫 줄이 한 줄에 들어가는 약 1610px + 여유 */

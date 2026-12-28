@@ -151,16 +151,6 @@
           </span>
         </button>
 
-        <!-- 임형근 -->
-        <button type="button" class="member-card" onclick="openModal('modal_student_lim')">
-          <span class="member-photo"><img src="photo/LIM.webp" width="551" height="709" loading="lazy" alt="" class="person-photo"></span>
-          <span class="member-info">
-            <span class="member-name">임형근</span>
-            <span class="member-en">Hyeonggeun Lim</span>
-            <span class="member-more" aria-hidden="true">→</span>
-          </span>
-        </button>
-
         <!-- 빈 슬롯 1 -->
         <button type="button" class="member-card" onclick="openModal('modal_student_new1')">
           <span class="member-photo"><img src="photo/Joo.webp" width="354" height="472" loading="lazy" alt="" class="person-photo"></span>
@@ -210,6 +200,17 @@
             <span class="member-more" aria-hidden="true">→</span>
           </span>
         </button>
+      </div>
+    </section>
+
+    <!-- Alumni (졸업생): 한 줄에 '영문 이름 | 소속, 연도'. 추가하려면 아래 alumni-item 묶음을 복사해 바꿔 주세요 (넓은 화면에서는 자동으로 2단 배치) -->
+    <section style="margin-bottom: 60px;">
+      <h3 class="area-title">Alumni</h3>
+      <div class="alumni-list">
+        <div class="alumni-item">
+          <span>Hyeonggeun Lim</span>
+          <span>한양대학교(첨단제조연구실), 2026</span>
+        </div>
       </div>
     </section>
   </main>
@@ -319,25 +320,6 @@
           </ul>
           <h4>Contact</h4>
           <p>Email: x1111101101@kangwon.ac.kr</p>
-        </div>
-      </div>`
-      },
-      'modal_student_lim': {
-        title: '임형근 (Undergraduate Researcher)',
-        content: `<div style="display: flex; gap: 30px; align-items: start; flex-wrap: wrap;">
-        <img src="photo/LIM.webp" width="551" height="709" loading="lazy" alt="Profile" style="width: 200px; height: 250px; object-fit: cover; border-radius: 8px; flex-shrink: 0; max-width: 100%; border: 1px solid #ddd;">
-        <div style="flex: 1; min-width: 250px;">
-          <h4 style="margin-top: 0;">Research Interests</h4>
-          <ul style="margin-left: 20px;">
-            <li>AI BigData Analysis</li>
-            <li>Deeplearning Model Optimization</li>
-          </ul>
-          <h4>Recent Publications</h4>
-          <ul style="margin-left: 20px;">
-            <li>-</li>
-          </ul>
-          <h4>Contact</h4>
-          <p>Email: lhgdream4@naver.com</p>
         </div>
       </div>`
       },
