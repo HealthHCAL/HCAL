@@ -97,8 +97,30 @@
           </a>`;
       }
 
-      fetch('news.html')
-        .then(res => { if (!res.ok) throw new Error(res.status); return res.text(); })
+      // 파일을 직접 열면(file://) 브라우저가 fetch 를 막으므로, 숨은 iframe 으로 news.html 을 열어 목록을 전달받는다
+      function loadFromFile() {
+        return new Promise((resolve, reject) => {
+          const frame = document.createElement('iframe');
+          frame.hidden = true;
+          const done = () => { clearTimeout(timer); window.removeEventListener('message', onMessage); frame.remove(); };
+          const timer = setTimeout(() => { done(); reject(new Error('timeout')); }, 8000);
+          function onMessage(event) {
+            if (event.source !== frame.contentWindow || event.data?.type !== 'hcal-news') return;
+            done();
+            resolve(event.data.html);
+          }
+          window.addEventListener('message', onMessage);
+          frame.src = 'news.html';
+          document.body.appendChild(frame);
+        });
+      }
+
+      function loadNews() {
+        if (location.protocol === 'file:') return loadFromFile();
+        return fetch('news.html').then(res => { if (!res.ok) throw new Error(res.status); return res.text(); });
+      }
+
+      loadNews()
         .then(html => {
           const doc = new DOMParser().parseFromString(html, 'text/html');
           const articles = [...doc.querySelectorAll('#paginate-container > article[id]')];
@@ -131,7 +153,7 @@
             pagerLink(articles[index - 1], '다음 소식 →', 'is-next');
         })
         .catch(() => {
-          // 파일을 직접 열면(file://) 브라우저가 fetch 를 막으므로, 뉴스 목록의 해당 카드로 대신 이동
+          // 목록을 가져오지 못하면 뉴스 목록의 해당 카드로 대신 이동
           if (wantedId) location.replace(`news.html#${encodeURIComponent(wantedId)}`);
           else showError('소식을 불러오지 못했습니다.');
         });
