@@ -144,10 +144,33 @@
         // 새로운 활성 비디오가 있으면 재생
         const nextVideo = slides[currentSlide].querySelector('video');
         if (nextVideo) {
+          nextVideo.preload = 'auto';   // '받는 중'으로 표시해, 다 받기 전에 원본 화질을 함께 받지 않게 함
           nextVideo.currentTime = 0;
           nextVideo.play().catch(err => console.log('Video play failed:', err));
           preloadFollowingVideo(nextVideo);
         }
+      }
+
+      // 탭·숫자키로 직접 고른 슬라이드: 그 영상을 아직 다 받지 않았으면
+      // 받고 있던 다른 영상을 멈추고 고른 영상부터 받는다 (멈춘 영상은 나중에 다시 받음)
+      function selectSlide(index) {
+        stopAutoSlide();
+        const selected = slides[index].querySelector('video');
+        if (!isBuffered(selected)) {
+          if (cancelHd) cancelHd();
+          slides.forEach((slide, i) => {
+            const v = slide.querySelector('video');
+            if (i === index || v.preload === 'none' || isBuffered(v)) return;
+            const src = v.getAttribute('src');
+            v.preload = 'none';
+            v.autoplay = false;         // 1번 영상은 autoplay 때문에 중단해도 다시 받으므로 끔 (재생은 showSlide 가 함)
+            v.removeAttribute('src');
+            v.load();                   // 받던 것을 중단
+            v.setAttribute('src', src);
+          });
+        }
+        showSlide(index);
+        startAutoSlide();
       }
 
       // 지금 영상을 끝까지 다 받은 뒤에 다음 슬라이드 영상을 미리 받기 시작한다
@@ -202,6 +225,7 @@
         v.buffered.end(v.buffered.length - 1) >= v.duration - 0.5;
 
       let hdLoading = false;
+      let cancelHd = null;   // 받고 있는 원본 화질 영상을 중단하는 함수 (없으면 null)
       const hdTimer = setInterval(() => {
         if (hdLoading) return;
         if (!canUseHd()) return;
@@ -227,16 +251,27 @@
         hd.loop = true;
         hd.playsInline = true;
         hd.preload = 'auto';
-        hd.src = low.dataset.hd;
+        const hdSrc = low.dataset.hd;
+        hd.src = hdSrc;
         delete low.dataset.hd;
 
         // 다 받았는지 0.5초마다 확인 (progress 이벤트만으로는 마지막 순간을 놓칠 수 있음)
         const poll = setInterval(() => {
           if (!isBuffered(hd)) return;
           clearInterval(poll);
+          cancelHd = null;
           swapToHd(i, low, hd);
         }, 500);
-        hd.addEventListener('error', () => { clearInterval(poll); hd.remove(); hdLoading = false; });
+        hd.addEventListener('error', () => { clearInterval(poll); cancelHd = null; hd.remove(); hdLoading = false; });
+        cancelHd = () => {
+          clearInterval(poll);
+          cancelHd = null;
+          hd.remove();
+          hd.removeAttribute('src');
+          hd.load();
+          low.dataset.hd = hdSrc;   // 나중에 다시 받을 수 있게 되돌림
+          hdLoading = false;
+        };
         low.after(hd);   // DOM 에 붙여야 일부 브라우저가 실제로 받기 시작함 (투명 상태)
       }
 
@@ -262,11 +297,7 @@
           if (i === currentSlide) { void tab.offsetWidth; tab.classList.add('active'); }
         });
       }
-      heroTabs.forEach(tab => tab.addEventListener('click', () => {
-        stopAutoSlide();
-        showSlide(Number(tab.dataset.slide));
-        startAutoSlide();
-      }));
+      heroTabs.forEach(tab => tab.addEventListener('click', () => selectSlide(Number(tab.dataset.slide))));
 
       // 초기 실행
       preloadFollowingVideo(slides[0].querySelector('video'));
@@ -274,9 +305,9 @@
 
       // 수동 조작을 위한 키보드 숫자키 연동
       document.addEventListener('keydown', (e) => {
-        if (e.key === '1') { stopAutoSlide(); showSlide(0); startAutoSlide(); }
-        if (e.key === '2') { stopAutoSlide(); showSlide(1); startAutoSlide(); }
-        if (e.key === '3') { stopAutoSlide(); showSlide(2); startAutoSlide(); }
+        if (e.key === '1') selectSlide(0);
+        if (e.key === '2') selectSlide(1);
+        if (e.key === '3') selectSlide(2);
       });
     </script>
 
